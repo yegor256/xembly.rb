@@ -14,6 +14,12 @@ require_relative 'test__helper'
 # Copyright:: Copyright (c) 2016-2026 Yegor Bugayenko
 # License:: MIT
 class TestXembler < XeTest
+  def test_sets_first_existing_child
+    xembler = Xembly::Xembler.new(Xembly::Directives.new('XPATH "/books"; ADDIF "name"; SET "y";'))
+    xml = xembler.apply('<books><name>x</name><name>second</name><book/></books>').to_xml
+    matches(xml, ['/books/name[1][.="y"]', '/books/name[2][.="second"]', '/books/book'])
+  end
+
   def test_modifies_xml
     xembler = Xembly::Xembler.new(
       Xembly::Directives.new(
